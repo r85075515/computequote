@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      (function () {
+        try {
+          var t = new URLSearchParams(window.location.search).get('theme');
+          if (t !== 'light' && t !== 'dark') t = localStorage.getItem('cq_theme');
+          if (t !== 'light' && t !== 'dark') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.dataset.theme = t;
+        } catch (e) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ComputeQuote — RTX 5090 vs. Cloud GPU &amp; Mac Studio ROI Scenario Matrix</title>
+    <meta
+      name="description"
+      content="Compare RTX 5090 32GB local workstation 36-month TCO against cloud GPU rentals and Mac Studio across 4 real AI workload presets with instant break-even calculation."
+    />
+    <link rel="canonical" href="https://computequote.plaigroundlab.com/roi-5090/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ComputeQuote" />
+    <meta property="og:title" content="ComputeQuote — RTX 5090 32GB ROI Scenario Matrix" />
+    <meta
+      property="og:description"
+      content="Interactive 36-month break-even &amp; TCO comparison: buy RTX 5090 vs. rent Cloud GPUs across LLM, LoRA, Video, and Multi-Agent workloads."
+    />
+    <meta property="og:url" content="https://computequote.plaigroundlab.com/roi-5090/" />
+    <meta property="og:image" content="https://computequote.plaigroundlab.com/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ComputeQuote — RTX 5090 32GB ROI Scenario Matrix" />
+    <meta name="twitter:image" content="https://computequote.plaigroundlab.com/og-card.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "ComputeQuote RTX 5090 ROI Scenario Matrix",
+        "url": "https://computequote.plaigroundlab.com/roi-5090/",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web",
+        "description": "36-month TCO and break-even scenario calculator comparing local RTX 5090 32GB ownership vs cloud GPU rentals."
+      }
+    </script>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --surface: #f1f5f9;
+        --border: rgba(15, 23, 42, 0.12);
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #0284c7;
+        --accent-2: #0ea5e9;
+        --green: #059669;
+        --amber: #d97706;
+        --purple: #7c3aed;
+      }
+      html[data-theme="dark"] {
+        --bg: #070b14;
+        --card: rgba(15, 23, 42, 0.9);
+        --surface: rgba(30, 41, 59, 0.72);
+        --border: rgba(148, 163, 184, 0.16);
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #22d3ee;
+        --accent-2: #38bdf8;
+        --green: #10b981;
+        --amber: #f59e0b;
+        --purple: #a78bfa;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 24px 16px 56px; line-height: 1.5; }
+      .wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+      header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+      .brand-links { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; margin-bottom: 6px; }
+      .brand-links a { color: var(--accent); text-decoration: none; font-weight: 600; }
+      .brand-links a:hover { text-decoration: underline; }
+      h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.4px; }
+      .subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; max-width: 680px; }
+      .controls-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      button { cursor: pointer; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 7px 12px; font-size: 12px; font-weight: 600; transition: border-color .15s; }
+      button:hover { border-color: var(--accent); }
+      .btn-primary { background: linear-gradient(135deg, #0284c7, #06b6d4); border: none; color: #04101f; }
+      .presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+      .preset-card {
+        text-align: left; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border);
+        background: var(--card); display: flex; flex-direction: column; gap: 4px;
+      }
+      .preset-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--surface); }
+      .preset-title { font-size: 13px; font-weight: 700; color: var(--text); }
+      .preset-meta { font-size: 11px; color: var(--muted); }
+      .grid { display: grid; grid-template-columns: minmax(290px, 370px) 1fr; gap: 16px; }
+      @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+      .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+      .card h2 { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+      .field { margin-bottom: 11px; }
+      .field:last-child { margin-bottom: 0; }
+      .field-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+      .field-val { font-weight: 700; color: var(--accent); }
+      input[type="range"] { width: 100%; accent-color: var(--accent); }
+      .cloud-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+      .pill-btn { padding: 4px 8px; font-size: 11px; border-radius: 6px; background: var(--surface); }
+      .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+      .kpi { padding: 12px; border-radius: 11px; background: var(--surface); border: 1px solid var(--border); }
+      .kpi-k { font-size: 11px; color: var(--muted); }
+      .kpi-v { font-size: 21px; font-weight: 800; margin: 3px 0; }
+      .kpi-s { font-size: 11px; color: var(--muted); }
+      .chart-box { width: 100%; overflow-x: auto; margin-top: 6px; }
+      table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12px; }
+      th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+      th { color: var(--muted); font-weight: 600; }
+      .verdict { margin-top: 12px; padding: 11px 13px; border-radius: 10px; background: var(--surface); border-left: 3px solid var(--green); font-size: 12px; }
+      .foot { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <div class="brand-links">
+            <a href="/">← ComputeQuote</a>
+            <a href="/calculator/">Payback Calculator</a>
+            <a href="/guides/">GPU VRAM Guides</a>
+          </div>
+          <h1 id="pageTitle">RTX 5090 32GB vs. Cloud GPU 投資回本矩陣</h1>
+          <p class="subtitle" id="pageSub">依真實 AI 負載情境，計算自組 RTX 5090 工作站與雲端租卡／Mac Studio 在 36 個月內的總持有成本（TCO）與精準黃金交叉月份。</p>
+        </div>
+        <div class="controls-bar">
+          <button id="langBtn" onclick="toggleLang()">EN / 繁中</button>
+          <button onclick="toggleTheme()">Theme</button>
+          <button class="btn-primary" id="copyBtn" onclick="copyShareUrl()">Copy Share Link</button>
+        </div>
+      </header>
+
+      <section class="presets" id="presetGrid" aria-label="Workload Presets"></section>
+
+      <div class="grid">
+        <div class="card">
+          <h2 id="inputsTitle">硬體與電費參數</h2>
+          <div id="inputsContainer"></div>
+          <div class="cloud-pills" id="cloudQuick"></div>
+        </div>
+
+        <div class="card">
+          <h2 id="resultsTitle">36 個月 TCO 與回本分析</h2>
+          <div class="kpi-row">
+            <div class="kpi">
+              <div class="kpi-k" id="kBreakLabel">黃金交叉回本月</div>
+              <div class="kpi-v" id="kBreakVal">--</div>
+              <div class="kpi-s" id="kBreakSub">--</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-k" id="kLocalLabel">RTX 5090 三年淨成本</div>
+              <div class="kpi-v" id="kLocalVal">--</div>
+              <div class="kpi-s" id="kLocalSub">--</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-k" id="kCloudLabel">雲端租卡三年總花費</div>
+              <div class="kpi-v" id="kCloudVal">--</div>
+              <div class="kpi-s" id="kCloudSub">--</div>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <svg id="roiChart" viewBox="0 0 680 250" width="100%" height="250" role="img" aria-label="36-Month Cumulative Cost Comparison Chart"></svg>
+          </div>
+
+          <table aria-label="Platform Comparison">
+            <thead>
+              <tr>
+                <th id="thOption">方案</th>
+                <th id="thCapex">初期購置</th>
+                <th id="thMonthly">每月電費／租金</th>
+                <th id="th36m">36 個月淨成本（含殘值）</th>
+              </tr>
+            </thead>
+            <tbody id="compareBody"></tbody>
+          </table>
+
+          <div class="verdict" id="verdictBox"></div>
+        </div>
+      </div>
+
+      <div class="foot">
+        <span id="footNote">Pure client-side 0-token calculator · Reference estimates only; check live ComputeQuote market prices before purchasing.</span>
+        <span>computequote.plaigroundlab.com</span>
+      </div>
+    </div>
+
+    <script>
+      const PRESETS = [
+        {
+          id: 'llm_247',
+          zh: '24/7 地端 LLM 推論節點',
+          en: '24/7 Local LLM Inference Node',
+          desc_zh: 'Qwen 32B / Llama 70B Q4 常駐推論（140 小時/週）',
+          desc_en: 'Always-on Qwen 32B / Llama 70B Q4 inference (140 hr/wk)',
+          weeklyHours: 140,
+          cloudRate: 0.95,
+          powerW: 360
+        },
+        {
+          id: 'lora_studio',
+          zh: 'LoRA 訓練與出圖工作室',
+          en: 'LoRA Training & FLUX Studio',
+          desc_zh: '每週密集微調與批次出圖（35 小時/週）',
+          desc_en: 'Weekly LoRA runs + batch FLUX rendering (35 hr/wk)',
+          weeklyHours: 35,
+          cloudRate: 1.49,
+          powerW: 480
+        },
+        {
+          id: 'video_creator',
+          zh: '影音創作／剪輯突發算力',
+          en: 'Video & Audio Creator Burst',
+          desc_zh: '高解析渲染＋語音合成（18 小時/週）',
+          desc_en: 'I2V rendering + voice synthesis bursts (18 hr/wk)',
+          weeklyHours: 18,
+          cloudRate: 1.39,
+          powerW: 440
+        },
+        {
+          id: 'agent_lab',
+          zh: '多 Agent 家庭實驗室',
+          en: 'Multi-Agent Home Lab',
+          desc_zh: '低功耗常駐＋尖峰加速（56 小時/週）',
+          desc_en: 'Home automation + agent burst jobs (56 hr/wk)',
+          weeklyHours: 56,
+          cloudRate: 0.79,
+          powerW: 300
+        }
+      ];
+
+      const CLOUD_REFS = [
+        { label: 'RunPod RTX 4090 ($0.59/h)', rate: 0.59 },
+        { label: 'Vast RTX 5090 ($0.95/h)', rate: 0.95 },
+        { label: 'RunPod A100 80G ($1.39/h)', rate: 1.39 },
+        { label: 'Cloud H100 ($2.39/h)', rate: 2.39 }
+      ];
+
+      const I18N = {
+        zh: {
+          title: 'RTX 5090 32GB vs. Cloud GPU 投資回本矩陣',
+          sub: '依真實 AI 負載情境，計算自組 RTX 5090 工作站與雲端租卡／Mac Studio 在 36 個月內的總持有成本（TCO）與精準黃金交叉月份。',
+          inputsTitle: '硬體與電費參數',
+          resultsTitle: '36 個月 TCO 與回本分析',
+          breakLabel: '黃金交叉回本月',
+          localLabel: 'RTX 5090 三年淨成本',
+          cloudLabel: '雲端租卡三年總花費',
+          thOption: '方案',
+          thCapex: '初期購置',
+          thMonthly: '每月電費／租金',
+          th36m: '36 個月淨成本（含殘值）',
+          copyBtn: '複製分享連結',
+          copied: '已複製連結！'
+        },
+        en: {
+          title: 'RTX 5090 32GB vs. Cloud GPU ROI Scenario Matrix',
+          sub: 'Compare a local RTX 5090 32GB workstation against cloud GPU rentals and Mac Studio over 36 months across real AI workloads.',
+          inputsTitle: 'Hardware & Power Assumptions',
+          resultsTitle: '36-Month TCO & Break-Even Analysis',
+          breakLabel: 'Break-Even Month',
+          localLabel: 'RTX 5090 Net 36m Cost',
+          cloudLabel: 'Cloud Rental 36m Spend',
+          thOption: 'Option',
+          thCapex: 'Upfront CapEx',
+          thMonthly: 'Monthly Power / Rent',
+          th36m: 'Net 36m TCO (after resale)',
+          copyBtn: 'Copy Share Link',
+          copied: 'Link Copied!'
+        }
+      };
+
+      const state = {
+        lang: 'zh',
+        preset: 'lora_studio',
+        gpuPrice: 2899,
+        rigCost: 1300,
+        weeklyHours: 35,
+        cloudRate: 1.49,
+        powerW: 480,
+        kwhCost: 0.16,
+        resalePct: 45,
+        macStudioPrice: 3999
+      };
+
+      const SLIDERS = [
+        { key: 'gpuPrice', zh: 'RTX 5090 32GB 入手價 ($)', en: 'RTX 5090 Street Price ($)', min: 1999, max: 4500, step: 50 },
+        { key: 'rigCost', zh: '主機剩餘零件 (CPU/RAM/PSU $)', en: 'Host System Rig Cost ($)', min: 600, max: 3000, step: 50 },
+        { key: 'weeklyHours', zh: '每週滿載時數 (小時)', en: 'Weekly Active GPU Hours', min: 5, max: 168, step: 1 },
+        { key: 'cloudRate', zh: '對照雲端 GPU 時租 ($/hr)', en: 'Cloud GPU Rate ($/hr)', min: 0.30, max: 3.50, step: 0.05 },
+        { key: 'powerW', zh: '整機負載功耗 (W)', en: 'System Load Power (W)', min: 200, max: 850, step: 10 },
+        { key: 'kwhCost', zh: '電費單價 ($/kWh)', en: 'Electricity Rate ($/kWh)', min: 0.05, max: 0.45, step: 0.01 },
+        { key: 'resalePct', zh: '三年後硬體殘值比例 (%)', en: '3-Year Resale Value (%)', min: 10, max: 70, step: 5 }
+      ];
+
+      function loadQueryParams() {
+        const q = new URLSearchParams(window.location.search);
+        if (q.get('lang') === 'en' || q.get('lang') === 'zh') state.lang = q.get('lang');
+        for (const s of SLIDERS) {
+          if (q.has(s.key)) {
+            const v = Number(q.get(s.key));
+            if (Number.isFinite(v)) state[s.key] = Math.min(s.max, Math.max(s.min, v));
+          }
+        }
+      }
+
+      function applyPreset(id) {
+        const p = PRESETS.find(x => x.id === id);
+        if (!p) return;
+        state.preset = id;
+        state.weeklyHours = p.weeklyHours;
+        state.cloudRate = p.cloudRate;
+        state.powerW = p.powerW;
+        renderInputs();
+        renderAll();
+      }
+
+      function renderPresets() {
+        const grid = document.getElementById('presetGrid');
+        grid.innerHTML = PRESETS.map(p => `
+          <button class="preset-card ${state.preset === p.id ? 'active' : ''}" onclick="applyPreset('${p.id}')">
+            <span class="preset-title">${state.lang === 'zh' ? p.zh : p.en}</span>
+            <span class="preset-meta">${state.lang === 'zh' ? p.desc_zh : p.desc_en}</span>
+          </button>
+        `).join('');
+      }
+
+      function renderInputs() {
+        const box = document.getElementById('inputsContainer');
+        box.innerHTML = SLIDERS.map(s => {
+          const val = state[s.key];
+          const disp = s.key === 'cloudRate' || s.key === 'kwhCost' ? Number(val).toFixed(2) : val;
+          return `
+            <div class="field">
+              <div class="field-head">
+                <span>${state.lang === 'zh' ? s.zh : s.en}</span>
+                <span class="field-val" id="val_${s.key}">${disp}</span>
+              </div>
+              <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${val}"
+                oninput="state.preset=''; state['${s.key}']=Number(this.value); document.getElementById('val_${s.key}').textContent=(('${s.key}'==='cloudRate'||'${s.key}'==='kwhCost')?Number(this.value).toFixed(2):this.value); renderAll();" />
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('cloudQuick').innerHTML = CLOUD_REFS.map(c =>
+          `<button class="pill-btn" onclick="state.cloudRate=${c.rate}; renderInputs(); renderAll();">${c.label}</button>`
+        ).join('');
+      }
+
+      function computeModel() {
+        const capex = state.gpuPrice + state.rigCost;
+        const monthlyHours = state.weeklyHours * 4.333;
+        const monthlyPower = (state.powerW / 1000) * monthlyHours * state.kwhCost;
+        const monthlyCloud = monthlyHours * state.cloudRate;
+        const resale = capex * (state.resalePct / 100);
+
+        const localSeries = [];
+        const cloudSeries = [];
+        let breakEvenMonth = null;
+        for (let m = 0; m <= 36; m++) {
+          const loc = capex + monthlyPower * m;
+          const cld = monthlyCloud * m;
+          localSeries.push(loc);
+          cloudSeries.push(cld);
+          if (m > 0 && breakEvenMonth === null && cld >= loc) {
+            const diffRate = monthlyCloud - monthlyPower;
+            breakEvenMonth = diffRate > 0 ? capex / diffRate : m;
+          }
+        }
+        const netLocal36 = localSeries[36] - resale;
+        const netCloud36 = cloudSeries[36];
+        const macPowerMonthly = (0.095) * monthlyHours * state.kwhCost;
+        const netMac36 = state.macStudioPrice + macPowerMonthly * 36 - (state.macStudioPrice * 0.40);
+        return { capex, monthlyPower, monthlyCloud, resale, localSeries, cloudSeries, breakEvenMonth, netLocal36, netCloud36, macPowerMonthly, netMac36 };
+      }
+
+      function renderChart(model) {
+        const svg = document.getElementById('roiChart');
+        const W = 680, H = 250, padL = 58, padR = 20, padT = 20, padB = 32;
+        const innerW = W - padL - padR;
+        const innerH = H - padT - padB;
+        const maxY = Math.max(model.localSeries[36], model.cloudSeries[36], 6000) * 1.08;
+        const x = m => padL + (m / 36) * innerW;
+        const y = v => padT + innerH - (v / maxY) * innerH;
+
+        const pathFrom = arr => arr.map((v, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+        const gridTicks = [0, 0.25, 0.5, 0.75, 1];
+        const gridHtml = gridTicks.map(t => {
+          const val = Math.round(maxY * t);
+          const py = y(val).toFixed(1);
+          return `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="currentColor" stroke-opacity="0.12" />
+                  <text x="${padL - 8}" y="${Number(py) + 4}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">$${(val / 1000).toFixed(1)}k</text>`;
+        }).join('');
+
+        const xTicks = [0, 6, 12, 18, 24, 30, 36].map(m =>
+          `<text x="${x(m).toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">${m}m</text>`
+        ).join('');
+
+        let dotHtml = '';
+        if (model.breakEvenMonth !== null && model.breakEvenMonth <= 36) {
+          const bm = model.breakEvenMonth;
+          const bx = x(bm).toFixed(1);
+          const by = y(model.monthlyCloud * bm).toFixed(1);
+          dotHtml = `<circle cx="${bx}" cy="${by}" r="5.5" fill="var(--green)" stroke="#ffffff" stroke-width="1.5" />
+                     <text x="${bx}" y="${Number(by) - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--green)">${bm.toFixed(1)}m</text>`;
+        }
+
+        svg.innerHTML = `
+          ${gridHtml}
+          ${xTicks}
+          <path d="${pathFrom(model.localSeries)}" fill="none" stroke="var(--accent)" stroke-width="2.8" />
+          <path d="${pathFrom(model.cloudSeries)}" fill="none" stroke="var(--amber)" stroke-width="2.8" stroke-dasharray="6 4" />
+          ${dotHtml}
+          <rect x="${padL + 10}" y="12" width="12" height="3" fill="var(--accent)" />
+          <text x="${padL + 28}" y="17" font-size="11" fill="currentColor">RTX 5090 Local</text>
+          <rect x="${padL + 135}" y="12" width="12" height="3" fill="var(--amber)" />
+          <text x="${padL + 153}" y="17" font-size="11" fill="currentColor">Cloud GPU Rent</text>
+        `;
+      }
+
+      function renderAll() {
+        const t = I18N[state.lang];
+        document.getElementById('pageTitle').textContent = t.title;
+        document.getElementById('pageSub').textContent = t.sub;
+        document.getElementById('inputsTitle').textContent = t.inputsTitle;
+        document.getElementById('resultsTitle').textContent = t.resultsTitle;
+        document.getElementById('kBreakLabel').textContent = t.breakLabel;
+        document.getElementById('kLocalLabel').textContent = t.localLabel;
+        document.getElementById('kCloudLabel').textContent = t.cloudLabel;
+        document.getElementById('thOption').textContent = t.thOption;
+        document.getElementById('thCapex').textContent = t.thCapex;
+        document.getElementById('thMonthly').textContent = t.thMonthly;
+        document.getElementById('th36m').textContent = t.th36m;
+        document.getElementById('copyBtn').textContent = t.copyBtn;
+
+        renderPresets();
+        const m = computeModel();
+        const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+
+        document.getElementById('kBreakVal').textContent =
+          m.breakEvenMonth === null ? '> 36 mo' : `${m.breakEvenMonth.toFixed(1)} mo`;
+        document.getElementById('kBreakSub').textContent =
+          m.breakEvenMonth === null
+            ? (state.lang === 'zh' ? '此負載下雲端較划算' : 'Cloud wins under this load')
+            : (state.lang === 'zh' ? '超過此月數買卡開始倒賺' : 'Ownership wins after this month');
+
+        document.getElementById('kLocalVal').textContent = fmt(m.netLocal36);
+        document.getElementById('kLocalSub').textContent =
+          (state.lang === 'zh' ? `含 3 年殘值折抵 ${fmt(m.resale)}` : `Includes ${fmt(m.resale)} resale`);
+
+        document.getElementById('kCloudVal').textContent = fmt(m.netCloud36);
+        document.getElementById('kCloudSub').textContent =
+          (state.lang === 'zh' ? `月均租金 ${fmt(m.monthlyCloud)}/月` : `${fmt(m.monthlyCloud)}/mo rental`);
+
+        renderChart(m);
+
+        document.getElementById('compareBody').innerHTML = `
+          <tr>
+            <td><strong>RTX 5090 32GB Workstation</strong></td>
+            <td>${fmt(m.capex)}</td>
+            <td>${fmt(m.monthlyPower)} / mo</td>
+            <td><strong>${fmt(m.netLocal36)}</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Cloud GPU Rental ($${state.cloudRate.toFixed(2)}/hr)</strong></td>
+            <td>$0</td>
+            <td>${fmt(m.monthlyCloud)} / mo</td>
+            <td><strong>${fmt(m.netCloud36)}</strong></td>
+          </tr>
+          <tr>
+            <td>Mac Studio M4 Max (Ref $3,999)</td>
+            <td>${fmt(state.macStudioPrice)}</td>
+            <td>${fmt(m.macPowerMonthly)} / mo</td>
+            <td>${fmt(m.netMac36)}</td>
+          </tr>
+        `;
+
+        const diff = m.netCloud36 - m.netLocal36;
+        document.getElementById('verdictBox').textContent = diff >= 0
+          ? (state.lang === 'zh'
+              ? `結論：在此負載下，買進 RTX 5090 工作站在第 ${m.breakEvenMonth ? m.breakEvenMonth.toFixed(1) : '?'} 個月即回本，3 年合計比租雲端省下 ${fmt(diff)}（計入 ${state.resalePct}% 殘值）。`
+              : `Verdict: RTX 5090 breaks even at month ${m.breakEvenMonth ? m.breakEvenMonth.toFixed(1) : '?'} and saves ${fmt(diff)} over 36 months vs. cloud rental (after ${state.resalePct}% resale).`)
+          : (state.lang === 'zh'
+              ? `結論：每週僅用 ${state.weeklyHours} 小時時，雲端租卡 3 年反而比買 RTX 5090 省下 ${fmt(-diff)}，暫時不用急著買卡！`
+              : `Verdict: At ${state.weeklyHours} hr/week, renting cloud GPUs saves ${fmt(-diff)} over 36 months compared to buying an RTX 5090.`);
+      }
+
+      function toggleLang() {
+        state.lang = state.lang === 'zh' ? 'en' : 'zh';
+        renderInputs();
+        renderAll();
+      }
+
+      function toggleTheme() {
+        const cur = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = cur;
+        try { localStorage.setItem('cq_theme', cur); } catch (e) {}
+      }
+
+      function copyShareUrl() {
+        const u = new URL(window.location.href);
+        u.searchParams.set('lang', state.lang);
+        for (const s of SLIDERS) u.searchParams.set(s.key, state[s.key]);
+        navigator.clipboard.writeText(u.toString()).then(() => {
+          const btn = document.getElementById('copyBtn');
+          btn.textContent = I18N[state.lang].copied;
+          setTimeout(() => { btn.textContent = I18N[state.lang].copyBtn; }, 1600);
+        });
+      }
+
+      loadQueryParams();
+      renderInputs();
+      renderAll();
+    </script>
+  </body>
+</html>
