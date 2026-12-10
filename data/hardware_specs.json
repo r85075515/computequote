@@ -1,14 +1,33 @@
 {
   "by_base_sku": {
+    "apple:mac-mini-m5-pro-64": {
+      "architecture": "unified",
+      "bandwidth_gbps": 307,
+      "radar_id": null,
+      "spec_source": "https://www.apple.com/mac-mini/specs/"
+    },
     "apple:mac-studio-m5-max-128": {
       "architecture": "unified",
       "bandwidth_gbps": 614,
-      "radar_id": null
+      "radar_id": null,
+      "spec_source": "https://www.apple.com/mac-studio/specs/ (40-core GPU 614GB/s; 460 is 32-core GPU only, verified 2026-12-10)"
     },
     "apple:mac-studio-m5-ultra-256": {
       "architecture": "unified",
       "bandwidth_gbps": 1200,
       "radar_id": "mac-studio-m5-ultra-96gb"
+    },
+    "apple:mac-studio-m5-ultra-512": {
+      "architecture": "unified",
+      "bandwidth_gbps": 1200,
+      "radar_id": null,
+      "spec_source": "https://www.apple.com/mac-studio/specs/"
+    },
+    "apple:mac-studio-m5-ultra-96": {
+      "architecture": "unified",
+      "bandwidth_gbps": 1200,
+      "radar_id": null,
+      "spec_source": "https://www.apple.com/mac-studio/specs/"
     },
     "nvidia:rtx-4080-super": {
       "architecture": "discrete",
@@ -32,7 +51,7 @@
     }
   },
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
-  "note": "Bandwidth is a chip-level property. Mac entries map our tracked configs to the same chip in the Radar table (memory size differs; bandwidth identical). SKUs absent from Radar are null and must render as an em dash, never borrowed from a sibling model. Correction 2026-12-10: M5 Max 128GB is the 40-core GPU config, 614 GB/s per Apple Mac Studio specs; 460 GB/s is only the 32-core GPU/36GB config.",
+  "note": "Bandwidth is a chip-level property. Mac entries map our tracked configs to the same chip in the Radar table (memory size differs; bandwidth identical). SKUs absent from Radar are null and must render as an em dash, never borrowed from a sibling model. Correction 2026-12-10: M5 Max 128GB is the 40-core GPU config, 614 GB/s per Apple Mac Studio specs; 460 GB/s is only the 32-core GPU/36GB config. Apple bandwidths corrected/added 2026-12-10 from official Apple specs (per-entry spec_source); M5 Max 128GB is 614 GB/s, not 460.",
   "retrieved": "2026-10-28",
   "source": "AI Compute Radar (https://aicomputeradar.dev) /api/v1/hardware, CC BY 4.0"
 }
