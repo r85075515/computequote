@@ -12,14 +12,14 @@
     "cloud_token_input": {
       "min_date": "2025-09-15",
       "max_date": "2026-12-21",
-      "unique_dates": 98,
+      "unique_dates": 118,
       "label_zh": "雲端自日更起",
       "label_en": "Cloud data since daily scraping began"
     },
     "cloud_token_output": {
       "min_date": "2025-09-15",
       "max_date": "2026-12-21",
-      "unique_dates": 98,
+      "unique_dates": 118,
       "label_zh": "雲端自日更起",
       "label_en": "Cloud data since daily scraping began"
     },
